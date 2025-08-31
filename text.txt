@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>👻 Ghost Hub – Art Prompt Generator</title>
+<style>
+  body{margin:0;background:#0a0a0a;color:#f2f2f2;font-family:Inter,Arial,sans-serif}
+  header{padding:20px;text-align:center}
+  h1{margin:0;font-size:26px}
+  nav{margin:14px 0}
+  nav button{margin:4px;padding:10px 14px;border-radius:8px;border:1px solid #333;background:#1a1a1a;color:#fff;cursor:pointer;font-weight:600}
+  nav button:hover{border-color:#ff2e63;color:#ff2e63}
+  .accent{background:#ff2e63;border-color:#ff2e63}
+  main{max-width:980px;margin:0 auto;padding:0 16px 50px}
+  section{display:none}
+  section.active{display:block}
+  .card{background:#141414;border:1px solid #222;border-radius:12px;padding:18px;margin:16px 0}
+  .out{white-space:pre-wrap;background:#111;border:1px solid #333;border-radius:10px;padding:16px;font-size:15px;font-family:ui-monospace}
+  .palette{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .swatch{width:22px;height:22px;border-radius:6px;border:1px solid #0006}
+  table{width:100%;border-collapse:collapse;margin-top:12px}
+  th,td{border:1px solid #333;padding:8px;text-align:left;vertical-align:top}
+  th{background:#1a1a1a}
+</style>
+</head>
+<body>
+<header>
+  <h1>👻 Ghost Hub</h1>
+  <div>Weekly Dark Anime Prompts + TikTok Animal Ideas</div>
+  <nav>
+    <button id="tabWeekly" class="accent">Ghost Weekly Draw</button>
+    <button id="tabAnimal">Animal Prompts</button>
+  </nav>
+</header>
+<main>
+  <!-- Weekly Ghost Section -->
+  <section id="weekly" class="active">
+    <div class="card">
+      <button id="genWeekly" class="accent">Generate Prompt</button>
+      <button id="season">Make 8 Weeks</button>
+      <button id="copyWeekly">Copy</button>
+      <div class="out" id="weeklyOut">Click to generate a Ghost Weekly Draw prompt.</div>
+      <div class="palette" id="weeklyPal"></div>
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Week</th><th>Prompt</th><th>Palette</th></tr></thead>
+        <tbody id="seasonTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Animal Section -->
+  <section id="animal">
+    <div class="card">
+      <button id="genAnimal" class="accent">Generate Animal</button>
+      <button id="copyAnimal">Copy</button>
+      <div class="out" id="animalOut">Click to generate an animal prompt.</div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ---------- DATA ---------- */
+const ghostData = {
+  subjects:["Tagaloa (god of the sea)","Māui the trickster","Polynesian war spirit","tatau guardian","ghost hunter","volcanic demon","cyber taniwha","dark angel of Samoa","ancestral spirit","shaman with staff"],
+  themes:["moonlit ritual","storm over the Pacific","lava and ash","sacred tatau ceremony","abandoned fale in cyberpunk city","ghosts on the reef","ocean gods rising","night market under neon rain"],
+  styles:["dark anime","gritty manga ink","cel-shaded poster","oil-painted myth","deathcore album cover","3D kitbash + paintover"],
+  moods:["feral","ominous","ethereal","violent","melancholic"],
+  lighting:["red lava glow","moonlight with mist","underwater caustics","neon rimlight","torchlit shadows"],
+  palettes:[
+    ["#0a0a0a","#1c1c1c","#ff2e63","#08d9d6","#eaeaea"],
+    ["#0d0c1d","#232946","#b8c1ec","#eebbc3","#fffffe"],
+    ["#10002b","#240046","#5a189a","#e0aaff","#ff4d6d"],
+    ["#0b090a","#161a1d","#660708","#ba181b","#e5383b"]
+  ],
+  constraints:["use only red + black + white","draw full-body","poster format","include tatau detail","hide a ghost symbol"],
+  hashtags:"#GhostWeeklyDraw #DarkAnimeArt #SamoanArt #DigitalArtChallenge"
+};
+
+const animalData = {
+  animals:["Wolf","Tiger","Shark","Crow","Bat","Dog","Elephant","Octopus","Horse","Fox","Cat","Lizard","Deer","Gorilla","Raven","Turtle","Phoenix","Jellyfish","Koi Fish","Dragon"],
+  twists:["with glowing tatau patterns","made of shadows","mechanical cyber version","with bones showing through","surrounded by ghosts","covered in neon tattoos","dripping lava","glitched into pixels","wearing tribal mask","with storm energy","spirit fire aura","with crystal antlers","as a guardian spirit","wrapped in chains","with ink dissolving body"],
+  styles:["dark anime","gritty manga ink","cel-shaded poster","deathcore album cover","glowing cyberpunk art","haunting minimalism","surreal horror","sticker pack style","dreamlike vaporwave","traditional tattoo style"],
+  hashtags:"#GhostWeeklyDraw #DarkAnimeArt #TikTokArtChallenge"
+};
+
+/* ---------- HELPERS ---------- */
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+
+/* ---------- WEEKLY PROMPTS ---------- */
+function buildWeekly(){
+  const subject=pick(ghostData.subjects),theme=pick(ghostData.themes),style=pick(ghostData.styles),
+        mood=pick(ghostData.moods),light=pick(ghostData.lighting),pal=pick(ghostData.palettes),constraint=pick(ghostData.constraints);
+  const text=`Subject: ${subject}
+Theme: ${theme}
+Style: ${style} · Mood: ${mood}
+Lighting: ${light}
+Constraint: ${constraint}
+Hashtags: ${ghostData.hashtags}`;
+  return {text,pal};
+}
+function generateWeekly(){
+  const p=buildWeekly();
+  document.getElementById("weeklyOut").textContent=p.text;
+  const palEl=document.getElementById("weeklyPal"); palEl.innerHTML="";
+  p.pal.forEach(c=>{const sw=document.createElement("div"); sw.className="swatch"; sw.style.background=c; palEl.appendChild(sw)});
+}
+function generateSeason(){
+  const tbody=document.getElementById("seasonTable"); tbody.innerHTML="";
+  for(let i=1;i<=8;i++){
+    const p=buildWeekly();
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td>Week ${i}</td><td>${p.text.replace(/\n/g,"<br>")}</td><td>${p.pal.join(" ")}</td>`;
+    tbody.appendChild(tr);
+  }
+}
+
+/* ---------- ANIMAL PROMPTS ---------- */
+function generateAnimal(){
+  const animal=pick(animalData.animals),twist=pick(animalData.twists),style=pick(animalData.styles);
+  const text=`Animal: ${animal}
+Twist: ${twist}
+Style: ${style}
+Hashtags: ${animalData.hashtags}`;
+  document.getElementById("animalOut").textContent=text;
+}
+
+/* ---------- BUTTONS ---------- */
+document.getElementById("genWeekly").addEventListener("click",generateWeekly);
+document.getElementById("season").addEventListener("click",generateSeason);
+document.getElementById("copyWeekly").addEventListener("click",()=>navigator.clipboard.writeText(document.getElementById("weeklyOut").textContent));
+
+document.getElementById("genAnimal").addEventListener("click",generateAnimal);
+document.getElementById("copyAnimal").addEventListener("click",()=>navigator.clipboard.writeText(document.getElementById("animalOut").textContent));
+
+/* ---------- TAB SWITCH ---------- */
+document.getElementById("tabWeekly").addEventListener("click",()=>{
+  document.getElementById("weekly").classList.add("active");
+  document.getElementById("animal").classList.remove("active");
+  document.getElementById("tabWeekly").classList.add("accent");
+  document.getElementById("tabAnimal").classList.remove("accent");
+});
+document.getElementById("tabAnimal").addEventListener("click",()=>{
+  document.getElementById("animal").classList.add("active");
+  document.getElementById("weekly").classList.remove("active");
+  document.getElementById("tabAnimal").classList.add("accent");
+  document.getElementById("tabWeekly").classList.remove("accent");
+});
+</script>
+</body>
+</html>
